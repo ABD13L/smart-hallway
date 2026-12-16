@@ -271,163 +271,141 @@ function iniciarEscena() {
     window.addEventListener('resize', redimensionarEscena);
 
 
-    // Cargar modelo --------------------------
-
-    cargarModelo(contenedor, estadoCarga);
-
-
-    // Iniciar animacion -----------------------
-
-    animar();
+    cargarModelo(estadoCarga);
 
 }
 
 
 // Cargar modelo 3D -----------------------------
 
-function cargarModelo(contenedor, estadoCarga) {
+async function cargarModelo(estadoCarga) {
+    const archivoModelo = typeof DecompressionStream === 'function'
+        ? 'SmartHallway_Web.glb.gz'
+        : 'SmartHallway_Web.glb';
+    const url = new URL(`../MODELOS/${archivoModelo}`, import.meta.url);
+    const archivo = new THREE.FileLoader().setResponseType('arraybuffer');
 
-    const loader = new GLTFLoader();
-
-    const rutaModelo = '../MODELOS/SmartHallway_Web.glb';
-
-    console.log('Intentando cargar:', rutaModelo);
-
-
-    loader.load(
-
-        rutaModelo,
-
-        function (gltf) {
-
-            console.log('¡Modelo cargado correctamente!');
-
-            modelo = gltf.scene;
-
-            // Los rayos volumétricos de Blender se ven como mallas sólidas en el visor web.
-            for (const paño of ['03', '05', '07']) {
-                const rayo = modelo.getObjectByName(`Rayo_solar_·_paño_superior_${paño}`);
-                if (rayo) rayo.visible = false;
-            }
-
-            escena.add(modelo);
-
-
-            // Identificar personaje ----------------
-
-            personaje = modelo.getObjectByName(
-
-                'Profesor_CHR31_·_desplazamiento'
-
-            );
-
-            console.log('Personaje encontrado:', personaje);
-
-
-            if (personaje) {
-                prepararProfesor(gltf.animations);
-            } else {
-                console.error('No se encontro el personaje.');
-            }
-
-
-            prepararEstudiantes(gltf.animations);
-
-            // Identificar elementos del sistema ----
-
-            identificarLuminarias();
-
-            identificarSensores();
-
-
-            // Ajustar camara al modelo --------------
-
-            const caja = new THREE.Box3().setFromObject(modelo);
-
-            const centro = caja.getCenter(new THREE.Vector3());
-
-            const tamano = caja.getSize(new THREE.Vector3());
-
-            const mayorDimension = Math.max(
-
-                tamano.x,
-
-                tamano.y,
-
-                tamano.z
-
-            );
-
-            const distanciaCamara = mayorDimension * 0.8;
-
-            if (recorridoProfesor) {
-                // Encuadrar al profesor desde dentro del pasillo.
-                controles.target.copy(personaje.position).add(new THREE.Vector3(0, 1.05, -0.6));
-                camara.position.copy(personaje.position).add(new THREE.Vector3(0.48, 1.56, 2.25));
-            } else {
-                controles.target.copy(centro);
-                camara.position.set(
-                    centro.x + distanciaCamara * 0.8,
-                    centro.y + distanciaCamara * 0.65,
-                    centro.z + distanciaCamara * 0.8
-                );
-            }
-
-            camara.near = 0.1;
-
-            camara.far = mayorDimension * 10;
-
-            camara.updateProjectionMatrix();
-
-            controles.update();
-
-
-            // Ocultar mensaje de carga -------------
-
-            if (estadoCarga) {
-
-                estadoCarga.style.display = 'none';
-
-            }
-
-            console.log('Sistema de SmartHallway preparado.');
-
-        },
-
-        function (progreso) {
-
+    try {
+        const descarga = await archivo.loadAsync(url.href, (progreso) => {
             if (estadoCarga && progreso.total > 0) {
-
-                const porcentaje = Math.round(
-
-                    progreso.loaded / progreso.total * 100
-
-                );
-
-                estadoCarga.textContent =
-
-                    'Cargando escenario 3D... ' + porcentaje + '%';
-
+                const porcentaje = Math.min(100, Math.floor(progreso.loaded / progreso.total * 100));
+                const mensaje = `Descargando modelo 3D… ${porcentaje} %`;
+                if (estadoCarga.textContent !== mensaje) estadoCarga.textContent = mensaje;
             }
+        });
 
-        },
+        if (estadoCarga) estadoCarga.textContent = 'Preparando la escena 3D…';
 
-        function (error) {
+        // El servidor puede entregar el archivo gzip como tal o descomprimirlo en tránsito.
+        const firma = new Uint8Array(descarga, 0, 2);
+        let datos = descarga;
+        if (firma[0] === 0x1f && firma[1] === 0x8b) {
+            const flujo = new Blob([descarga]).stream().pipeThrough(new DecompressionStream('gzip'));
+            datos = await new Response(flujo).arrayBuffer();
+        }
 
-            console.error('Error al cargar el modelo:', error);
+        const gltf = await new GLTFLoader().parseAsync(datos, new URL('.', url).href);
 
-            if (estadoCarga) {
+        console.log('¡Modelo cargado correctamente!');
 
-                estadoCarga.textContent =
+        modelo = gltf.scene;
 
-                    'No se pudo cargar el escenario 3D. Revisa la consola.';
+        // Los rayos volumétricos de Blender se ven como mallas sólidas en el visor web.
+        for (const paño of ['03', '05', '07']) {
+            const rayo = modelo.getObjectByName(`Rayo_solar_·_paño_superior_${paño}`);
+            if (rayo) rayo.visible = false;
+        }
 
-            }
+        escena.add(modelo);
+
+
+        // Identificar personaje ----------------
+
+        personaje = modelo.getObjectByName(
+
+            'Profesor_CHR31_·_desplazamiento'
+
+        );
+
+        console.log('Personaje encontrado:', personaje);
+
+
+        if (personaje) {
+            prepararProfesor(gltf.animations);
+        } else {
+            console.error('No se encontro el personaje.');
+        }
+
+
+        prepararEstudiantes(gltf.animations);
+
+        // Identificar elementos del sistema ----
+
+        identificarLuminarias();
+
+        identificarSensores();
+
+
+        // Ajustar camara al modelo --------------
+
+        const caja = new THREE.Box3().setFromObject(modelo);
+
+        const centro = caja.getCenter(new THREE.Vector3());
+
+        const tamano = caja.getSize(new THREE.Vector3());
+
+        const mayorDimension = Math.max(
+
+            tamano.x,
+
+            tamano.y,
+
+            tamano.z
+
+        );
+
+        const distanciaCamara = mayorDimension * 0.8;
+
+        if (recorridoProfesor) {
+            // Encuadrar al profesor desde dentro del pasillo.
+            controles.target.copy(personaje.position).add(new THREE.Vector3(0, 1.05, -0.6));
+            camara.position.copy(personaje.position).add(new THREE.Vector3(0.48, 1.56, 2.25));
+        } else {
+            controles.target.copy(centro);
+            camara.position.set(
+                centro.x + distanciaCamara * 0.8,
+                centro.y + distanciaCamara * 0.65,
+                centro.z + distanciaCamara * 0.8
+            );
+        }
+
+        camara.near = 0.1;
+
+        camara.far = mayorDimension * 10;
+
+        camara.updateProjectionMatrix();
+
+        controles.update();
+
+
+        // Ocultar mensaje de carga -------------
+
+        if (estadoCarga) {
+
+            estadoCarga.style.display = 'none';
 
         }
 
-    );
+        console.log('Sistema de SmartHallway preparado.');
 
+        animar();
+    } catch (error) {
+        console.error('Error al cargar el modelo:', error);
+        if (estadoCarga) {
+            estadoCarga.style.display = '';
+            estadoCarga.textContent = 'No se pudo cargar la escena 3D. Recarga la página para volver a intentarlo.';
+        }
+    }
 }
 
 
