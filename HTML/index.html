@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="SmartHallway 3D: propuesta de iluminación inteligente mediante sensores de movimiento y modelado tridimensional.">
+    <meta name="robots" content="index, follow">
+    <meta name="author" content="Samuel Pinto">
+
+    <title>SmartHallway | Iluminación Inteligente</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Configuracion de Three.js -->
+    <script type="importmap">{
+    "imports": 
+    {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+}
+</script>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="../CSS/style.css">
+</head>
+
+<body>
+
+    <!-- ENCABEZADO -->
+    <header id="encabezado" class="encabezado">
+
+        <nav class="encabezado__navegacion" aria-label="Navegación principal">
+
+            <a class="encabezado__navegacion-ancla" href="#encabezado">Inicio</a>
+            <a class="encabezado__navegacion-ancla" href="#introduccion">Proyecto</a>
+            <a class="encabezado__navegacion-ancla" href="#diseno">Diseño</a>
+            <a class="encabezado__navegacion-ancla" href="#demo">Modelo 3D</a>
+            <a class="encabezado__navegacion-ancla" href="#footer">Créditos</a>
+
+        </nav>
+
+        <div class="encabezado__contenido">
+
+            <p class="encabezado__etiqueta">
+                Arquitectura + Tecnología
+            </p>
+
+            <h1 class="encabezado__titulo">SmartHallway</h1>
+
+            <p class="encabezado__descripcion">
+                Tecnología que ilumina cada paso, optimizando la energía
+                para construir espacios más inteligentes y sostenibles.
+            </p>
+
+            <a class="encabezado__boton" href="#introduccion">
+                Explorar proyecto
+            </a>
+
+        </div>
+
+        <a class="encabezado__indicador" href="#introduccion" aria-label="Desplazarse hacia el proyecto">
+            <span></span>
+        </a>
+
+    </header>
+
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main>
+
+        <!-- INTRODUCCIÓN -->
+        <section id="introduccion" class="introduccion">
+
+            <div class="seccion__encabezado">
+
+                <p class="seccion__etiqueta">01 / El proyecto</p>
+
+                <h2 class="seccion__titulo">
+                    Un nuevo espacio.<br>
+                    Nuevas posibilidades.
+                </h2>
+
+                <p class="introduccion__descripcion">
+                    Smart Hallway 3D es un proyecto que busca transformar
+                    la iluminación tradicional de los pasillos de la
+                    Universidad Tecnológica de Panamá mediante una
+                    propuesta de automatización inteligente. A través
+                    de una simulación tridimensional, se representa un
+                    sistema capaz de detectar la presencia de personas
+                    mediante sensores de movimiento PIR, activando
+                    progresivamente las luces de cada zona y apagándolas
+                    automáticamente cuando dejan de detectar actividad.
+                    Esta propuesta combina el modelado 3D, la programación
+                    y las tecnologías de automatización para demostrar
+                    cómo es posible optimizar el consumo energético,
+                    reducir costos de electricidad y contribuir al
+                    desarrollo de espacios universitarios más eficientes
+                    y sostenibles.
+                </p>
+
+            </div>
+
+            <div class="introduccion__tarjetas">
+
+                <article class="tarjeta">
+
+                    <span class="tarjeta__numero">01</span>
+
+                    <h3 class="tarjeta__titulo">Arquitectura</h3>
+
+                    <p class="tarjeta__descripcion">
+                        La arquitectura de Smart Hallway 3D se basa en
+                        una estructura que integra el entorno
+                        tridimensional con una interfaz web interactiva,
+                        permitiendo visualizar y controlar la simulación
+                        de un pasillo inteligente. El sistema se organiza
+                        en diferentes componentes que trabajan
+                        conjuntamente para representar el funcionamiento
+                        de la iluminación automatizada.
+                    </p>
+
+                </article>
+
+                <article class="tarjeta">
+
+                    <span class="tarjeta__numero">02</span>
+
+                    <h3 class="tarjeta__titulo">Automatización</h3>
+
+                    <p class="tarjeta__descripcion">
+                        La automatización de Smart Hallway 3D se basa
+                        en la simulación de sensores de movimiento PIR
+                        virtuales, encargados de detectar la presencia
+                        de personas dentro de las diferentes zonas del
+                        pasillo. Mediante JavaScript, se implementa
+                        una lógica que calcula la distancia entre el
+                        usuario y los sensores para determinar cuándo
+                        activar o desactivar las luminarias.
+                    </p>
+
+                </article>
+
+                <article class="tarjeta">
+
+                    <span class="tarjeta__numero">03</span>
+
+                    <h3 class="tarjeta__titulo">Visualización 3D</h3>
+
+                    <p class="tarjeta__descripcion">
+                        Se desarrolló un entorno tridimensional del
+                        pasillo utilizando Blender, incorporando
+                        elementos como luminarias, sensores de
+                        movimiento, puertas y estructuras del espacio.
+                        Posteriormente, el modelo se integró en la
+                        página web mediante Three.js, permitiendo
+                        visualizar el escenario desde el navegador
+                        e interactuar con él, observando cómo se activa
+                        la iluminación automáticamente según el
+                        movimiento del usuario.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- DISEÑO -->
+        <section id="diseno" class="diseno">
+
+            <div class="seccion__encabezado">
+
+                <p class="seccion__etiqueta">02 / Funcionamiento</p>
+
+                <h2 class="seccion__titulo">
+                    Iluminación inteligente
+                </h2>
+
+                <p class="diseno__introduccion">
+                    Se implementó un sistema de detección virtual que
+                    identifica la presencia y proximidad del usuario
+                    dentro del pasillo, permitiendo activar
+                    automáticamente la iluminación de cada zona y
+                    optimizar su funcionamiento.
+                </p>
+
+            </div>
+
+
+            <!-- CARACTERÍSTICAS -->
+            <div class="diseno__caracteristicas">
+
+                <article class="caracteristica">
+
+                    <span class="caracteristica__numero">01</span>
+
+                    <h3 class="caracteristica__titulo">
+                        Detección de movimiento
+                    </h3>
+
+                    <p class="caracteristica__descripcion">
+                        Mediante sensores de movimiento, el sistema
+                        identifica la presencia y el desplazamiento
+                        de personas en el pasillo, proporcionando
+                        información para controlar la iluminación.
+                    </p>
+
+                </article>
+
+                <article class="caracteristica">
+
+                    <span class="caracteristica__numero">02</span>
+
+                    <h3 class="caracteristica__titulo">
+                        Control automático
+                    </h3>
+
+                    <p class="caracteristica__descripcion">
+                        El sistema gestiona la iluminación de manera
+                        inteligente, regulando su funcionamiento
+                        según las condiciones del entorno y evitando
+                        el consumo energético innecesario.
+                    </p>
+
+                </article>
+
+                <article class="caracteristica">
+
+                    <span class="caracteristica__numero">03</span>
+
+                    <h3 class="caracteristica__titulo">
+                        Activación de iluminación
+                    </h3>
+
+                    <p class="caracteristica__descripcion">
+                        Cuando se detecta movimiento, el sistema
+                        activa automáticamente la luminaria para
+                        iluminar el área de tránsito. Una vez que
+                        deja de detectar presencia, la iluminación
+                        se desactiva según el tiempo de espera
+                        establecido.
+                    </p>
+
+                </article>
+
+            </div>
+
+
+            <!-- ESPACIO PARA VIDEO -->
+            <div class="diseno__multimedia">
+
+                <div class="diseno__multimedia-encabezado">
+
+                    <p class="seccion__etiqueta">Demostración</p>
+
+                    <h3 class="diseno__multimedia-titulo">
+                        El sistema en funcionamiento
+                    </h3>
+
+                    <p class="diseno__multimedia-descripcion">
+                        Visualiza el funcionamiento de la iluminación
+                        inteligente y la detección de movimiento.
+                    </p>
+
+                </div>
+
+                <!-- Video del proyecto -->
+                <div class="diseno__video">
+
+                    <video class="diseno__video-reproductor" controls preload="metadata">
+
+                        <source src="../VIDEO/Video_Pasillo_Inteligente_Blender.mp4" type="video/mp4">
+                        Tu navegador no admite la reproducción de videos.
+                    
+                    </video>
+                
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- MODELADO 3D -->
+        <section id="demo" class="modelado">
+
+            <div class="seccion__encabezado">
+
+                <p class="seccion__etiqueta">03 / Modelado tridimensional</p>
+
+                <h2 class="seccion__titulo">
+                    Modelos y animaciones 3D
+                </h2>
+
+                <p class="modelado__descripcion">
+                    El modelado 3D permite representar visualmente
+                    el diseño del pasillo inteligente, mostrando
+                    su estructura arquitectónica y la distribución
+                    de los componentes tecnológicos, como los
+                    sensores y las luminarias. Esta representación
+                    facilita la comprensión de la propuesta y
+                    permite visualizar cómo se integran la
+                    arquitectura y la tecnología para lograr
+                    un entorno más eficiente e inteligente.
+                </p>
+
+            </div>
+
+
+            <!-- CARRUSEL DE IMÁGENES -->
+            <div class="modelado__galeria">
+
+                <div class="modelado__galeria-encabezado">
+
+                    <h3 class="modelado__galeria-titulo">
+                        Galería del proyecto
+                    </h3>
+
+                    <p class="modelado__galeria-ayuda">
+                        Desliza para explorar los modelos.
+                    </p>
+
+                </div>
+
+                <div class="modelado__carrusel">
+                    
+                    <figure class="modelado__imagen">
+
+                        <img src="../IMG/vista_pasillo.png" alt="Vista general del pasillo inteligente">
+                        <figcaption>Vista general del modelo 3D</figcaption>
+
+                    </figure>
+
+                    <figure class="modelado__imagen">
+                        <img src="../IMG/vista_sensores.png" alt="Distribución de sensores">
+                        <figcaption>Distribución de sensores</figcaption>
+                    </figure>
+                    
+                    <figure class="modelado__imagen">
+                        <img src="../IMG/vista_luminarias.png" alt="Sistema de iluminación">
+                        <figcaption>Sistema de iluminación</figcaption>
+                    </figure>
+
+                </div>
+
+            </div>
+            
+        <!-- SIMULACIÓN INTERACTIVA -->
+        
+        <div class="modelado__simulacion">
+            
+            <div class="modelado__galeria-encabezado">
+                
+                <h3 class="modelado__galeria-titulo">
+                    Explora el pasillo inteligente
+                </h3>
+                
+                <p class="modelado__galeria-ayuda">
+                    Recorre el pasillo con el profesor y observa cómo cambian las luces.
+                </p>
+
+            </div>
+            
+            <div id="escena-3d" class="modelado__escena">
+                <p id="estado-carga" class="modelado__estado" role="status">Cargando escenario 3D…</p>
+                
+            </div>
+            
+            <p class="modelado__controles">
+                W / S — Avanzar y retroceder · A / D — Moverse a los lados
+            </p>
+        </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- PIE DE PÁGINA -->
+    <footer id="footer" class="footer">
+
+        <div class="footer__contenido">
+
+            <p class="seccion__etiqueta">04 / Nuestro equipo</p>
+
+            <h2 class="footer__titulo">Detrás del proyecto</h2>
+
+            <p class="footer__descripcion">
+                El equipo de trabajo está conformado por estudiantes
+                que colaboran en las distintas etapas del proyecto,
+                desde la planificación y el diseño hasta el desarrollo
+                e implementación de la propuesta. Mediante la
+                distribución de responsabilidades y el trabajo
+                colaborativo, se integran conocimientos de arquitectura
+                y tecnología para desarrollar una solución innovadora
+                orientada a la eficiencia energética y la
+                automatización de espacios.
+            </p>
+
+        </div>
+
+
+        <div class="footer__equipo">
+
+            <article class="integrante">
+                <span class="integrante__numero">01</span>
+                <h3 class="integrante__nombre">Naim Martinez</h3>
+            </article>
+
+            <article class="integrante">
+                <span class="integrante__numero">02</span>
+                <h3 class="integrante__nombre">Samuel Pinto</h3>
+            </article>
+
+            <article class="integrante">
+                <span class="integrante__numero">03</span>
+                <h3 class="integrante__nombre">Abdiel Ortega</h3>
+            </article>
+
+            <article class="integrante">
+                <span class="integrante__numero">04</span>
+                <h3 class="integrante__nombre">Andrés Otero</h3>
+            </article>
+
+        </div>
+
+
+        <div class="footer__inferior">
+
+            <p>Universidad Tecnológica de Panamá</p>
+            <p>SmartHallway 3D</p>
+
+        </div>
+
+    </footer>
+
+    <!-- Three.js -->
+    
+    <script type="module" src="../JS/modelo3d.js"></script>
+
+</body>
+</html>
