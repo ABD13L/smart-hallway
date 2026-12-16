@@ -19,6 +19,7 @@ let modelo;
 let personaje;
 let recorridoProfesor;
 let animacionProfesor;
+const mezcladoresEstudiantes = [];
 
 const desplazamientoProfesor = new THREE.Vector3();
 const giroProfesor = new THREE.Quaternion();
@@ -30,11 +31,20 @@ let sensoresPIR = {};
 let reloj = new THREE.Clock();
 
 // Un ciclo del profesor en Blender, sincronizado con 1,094 unidades de desplazamiento.
-const inicioCiclo = 394 / 24;
-const duracionCiclo = (424 - 394) / 24;
+const fpsBlender = 24;
+const inicioCiclo = 394 / fpsBlender;
+const duracionCiclo = (424 - 394) / fpsBlender;
 const distanciaCiclo = 1.094;
 const velocidadMovimiento = distanciaCiclo / duracionCiclo;
 const margenLateral = 0.45;
+
+// Fotogramas del estudio en Blender, antes de que los estudiantes cambien de zona.
+const animacionesEstudiantes = [
+    { personaje: 'CH22', clips: ['CH22 · Tecleo sobre el teclado', 'Mesh.009Action'], inicio: 468, fin: 676 },
+    { personaje: 'CH06', clips: ['CH06 · Marca el ritmo con la cabeza', 'CH06 · Cierra los ojos durante el plano de estudio'], inicio: 476, fin: 689 },
+    { personaje: 'CH21', clips: ['Estudiante · Duda frente al teclado y elige', 'Mesh.016Action'], inicio: 667, fin: 829 },
+    { personaje: 'Remy', clips: ['Estudiante · Observa desde un lado', 'BodyAction'], inicio: 701, fin: 794 }
+];
 
 let teclas = {
     w: false,
@@ -320,6 +330,8 @@ function cargarModelo(contenedor, estadoCarga) {
                 console.error('No se encontro el personaje.');
             }
 
+
+            prepararEstudiantes(gltf.animations);
 
             // Identificar elementos del sistema ----
 
@@ -835,7 +847,7 @@ function prepararProfesor(animaciones) {
     caminar.time = inicioCiclo;
     caminar.setEffectiveWeight(0);
     reposo.paused = true;
-    reposo.time = 12 / 24;
+    reposo.time = 12 / fpsBlender;
     animacionProfesor = { mezclador, caminar, reposo, fase: 0 };
     mezclador.update(0);
 }
@@ -876,6 +888,54 @@ function moverPersonaje(delta) {
 }
 
 
+// Animaciones del área de estudio --------------------
+
+function prepararEstudiantes(clips) {
+    for (const { personaje, clips: nombres, inicio, fin } of animacionesEstudiantes) {
+        const estudiante = modelo.getObjectByName(`Estudiante_${personaje}_·_desplazamiento`);
+        if (!estudiante) continue;
+
+        const desde = Math.fround(inicio / fpsBlender);
+        const hasta = Math.fround(fin / fpsBlender);
+        const pistas = nombres.flatMap((nombre) => {
+            const clip = THREE.AnimationClip.findByName(clips, nombre);
+            return clip?.tracks.map((pista) => recortarPistaEstudiante(pista, desde, hasta)) ?? [];
+        });
+        if (pistas.length === 0) continue;
+
+        // Cada rig usa su propio mezclador porque varios esqueletos comparten nombres de huesos.
+        const mezclador = new THREE.AnimationMixer(estudiante);
+        mezclador.clipAction(new THREE.AnimationClip(personaje, -1, pistas).optimize()).play();
+        mezclador.update(0);
+        mezcladoresEstudiantes.push(mezclador);
+    }
+}
+
+function recortarPistaEstudiante(pista, desde, hasta) {
+    const interpolante = pista.createInterpolant();
+    const poseInicial = Array.from(interpolante.evaluate(desde));
+    const tiempos = [0];
+    const valores = [...poseInicial];
+    const tamaño = pista.getValueSize();
+
+    for (let i = 0; i < pista.times.length; i++) {
+        const tiempo = pista.times[i];
+        if (tiempo <= desde || tiempo >= hasta) continue;
+        tiempos.push(tiempo - desde);
+        valores.push(...pista.values.subarray(i * tamaño, (i + 1) * tamaño));
+    }
+
+    // Volver a la pose inicial en unos fotogramas evita un salto al repetir el ciclo.
+    const duracion = hasta - desde;
+    tiempos.push(duracion, duracion + 0.3);
+    valores.push(...interpolante.evaluate(hasta), ...poseInicial);
+    const recortada = pista.clone();
+    recortada.times = new Float32Array(tiempos);
+    recortada.values = new Float32Array(valores);
+    return recortada;
+}
+
+
 // Redimensionar escenario ---------------------
 
 function redimensionarEscena() {
@@ -910,6 +970,10 @@ function animar() {
     const delta = Math.min(reloj.getDelta(), 0.05);
 
     moverPersonaje(delta);
+
+    for (const mezclador of mezcladoresEstudiantes) {
+        mezclador.update(delta);
+    }
 
     actualizarIluminacion();
 
